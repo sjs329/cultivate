@@ -44,6 +44,11 @@
                 <label for="units_per_week_in">Units per week:</label>
                 <input type="number" name="units_per_week_in" id="units_per_week_in">
             </p>
+            <p>OR</p>
+            <p>
+                <label for="Mins_Remaining_in">Minutes Remaining:</label>
+                <input type="number" name="Mins_Remaining_in" id="Mins_Remaining_in">
+            </p>
             <br><br>
             <p>
                 <label for="weeks_per_auth">Weeks per Auth Period:</label>
@@ -84,6 +89,10 @@
             <p>
                 <label for="hours_per_week_out">Hours per week:</label>
                 <input type="number" name="hours_per_week_out" id="hours_per_week_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+            </p>
+            <p>
+                <label for="Units_Remaining_out">Units Remaining on Auth:</label>
+                <input type="number" name="Units_Remaining_out" id="Units_Remaining_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
             </p>
         </form>
     </template>
@@ -137,6 +146,8 @@
                 addEnterListener(document.getElementById("units_per_week_in_"+num), num);
                 addEnterListener(document.getElementById("weeks_per_auth_"+num), num);
                 addEnterListener(document.getElementById("mins_per_unit_"+num), num);
+		        addEnterListener(document.getElementById("Mins_Remaining_in_"+num), num);
+      
             }
         }
 
@@ -146,14 +157,17 @@
             var units_per_week_in = document.getElementById("units_per_week_in_"+num).value;        
             var weeks_per_auth = document.getElementById("weeks_per_auth_"+num).value;        
             var mins_per_unit = document.getElementById("mins_per_unit_"+num).value;
+	        var Mins_Remaining_in = document.getElementById("Mins_Remaining_in_"+num).value;
 
-            var units_per_auth_not_empty = (units_per_auth != null && units_per_auth != "");
-            var hours_per_wk_not_empty   = (hours_per_week != null && hours_per_week != "");
-            var units_per_wk_not_empty   = (units_per_week_in != null && units_per_week_in != "");
+            var units_per_auth_not_empty      = (units_per_auth != null && units_per_auth != "");
+            var hours_per_wk_not_empty        = (hours_per_week != null && hours_per_week != "");
+            var units_per_wk_not_empty        = (units_per_week_in != null && units_per_week_in != "");
+	        var Mins_Remaining_in_not_empty   = (Mins_Remaining_in != null && Mins_Remaining_in != "");
             var num_populated = 0;
             if (units_per_auth_not_empty) num_populated++;
             if (hours_per_wk_not_empty) num_populated++;
             if (units_per_wk_not_empty) num_populated++;
+	        if (Mins_Remaining_in_not_empty) num_populated++;
 
             // Catch error cases - note, this is terrible coding practice. We should do error handling somewhere else
             if (num_populated != 1) {
@@ -190,7 +204,7 @@
 
                     var units_per_auth_out = units_per_week * weeks_per_auth;
                     document.getElementById("units_per_auth_out_"+num).value = units_per_auth_out;
-                } else { // Units per week not empty
+                } else if (units_per_wk_not_empty) { // Units per week not empty
                     document.getElementById("units_per_week_out_"+num).value = units_per_week_in;
 
                     var hours_per_week_out = units_per_week_in * mins_per_unit / 60.0;
@@ -204,6 +218,10 @@
                     
                     var units_per_auth_out = units_per_week_in * weeks_per_auth;
                     document.getElementById("units_per_auth_out_"+num).value = units_per_auth_out;
+
+                } else if (Mins_Remaining_in_not_empty) {
+                    var Units_Remaining_out = Mins_Remaining_in / mins_per_unit;
+                    document.getElementById("Units_Remaining_out_"+num).value = Units_Remaining_out;
                 }
             }
 
