@@ -8,16 +8,55 @@
     label { display: table-cell; }
     input { display: table-cell; }
     .column { float: left; width: 33.33%; }
-    .row:after { content: ""; display: table; clear: both; } /* Clear floats after the columns */    
+    .row:after { content: ""; display: table; clear: both; } /* Clear floats after the columns */
+    .tab-buttons { margin-bottom: 12px; }
+    .tab-buttons button { margin-right: 8px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
     </style>
 </head>
-<body onload="setupEnterListeners()">
+<body onload="initializePage()">
     <h1>Enter the appropriate information in the fields, then click "Calculate":</h1>
     <h3 id="status" style="color:red;"></h3>
-    <div class="row">
-        <div class="column" id="first"></div>
-        <div class="column" id="second"></div>
-        <div class="column" id="third"></div>
+    <div class="tab-buttons">
+        <button type="button" onclick="showTab('auth_tab')">Auth Calculator</button>
+        <button type="button" onclick="showTab('date_tab')">Date Math</button>
+    </div>
+    <div id="auth_tab" class="tab-content active">
+        <div class="row">
+            <div class="column" id="first"></div>
+            <div class="column" id="second"></div>
+            <div class="column" id="third"></div>
+        </div>
+    </div>
+    <div id="date_tab" class="tab-content">
+        <form>
+            <p>
+                <label for="date_start">Start date:</label>
+                <input type="date" name="date_start" id="date_start">
+            </p>
+            <br>
+            <p>
+                <input type="button" onclick="calculateDatePeriods()" value="Calculate Dates">
+            </p>
+            <br>
+            <p>
+                <label for="first_period_start_out">Start of first period:</label>
+                <input type="text" id="first_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+            </p>
+            <p>
+                <label for="first_period_end_out">End of first period:</label>
+                <input type="text" id="first_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+            </p>
+            <p>
+                <label for="second_period_start_out">Start of second period:</label>
+                <input type="text" id="second_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+            </p>
+            <p>
+                <label for="second_period_end_out">End of second period:</label>
+                <input type="text" id="second_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+            </p>
+        </form>
     </div>
 
     <template id="template"> 
@@ -61,15 +100,6 @@
             </p>
             <br>
             <p>
-                <label for="start_date">Start date:</label>
-                <input type="date" name="start_date" id="start_date">
-            </p>
-            <p>
-                <label for="weeks_to_add">Weeks to add:</label>
-                <input type="number" name="weeks_to_add" id="weeks_to_add" value="0" min="0" step="1">
-            </p>
-            <br>
-            <p>
                 <input type="button" onclick="calculate()" value="Calculate">
             </p>
 
@@ -102,10 +132,6 @@
             <p>
                 <label for="Units_Remaining_out">Units Remaining on Auth:</label>
                 <input type="number" name="Units_Remaining_out" id="Units_Remaining_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
-            </p>
-            <p>
-                <label for="result_date_out">Date after weeks:</label>
-                <input type="text" name="result_date_out" id="result_date_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
             </p>
         </form>
     </template>
@@ -159,22 +185,64 @@
                 addEnterListener(document.getElementById("units_per_week_in_"+num), num);
                 addEnterListener(document.getElementById("weeks_per_auth_"+num), num);
                 addEnterListener(document.getElementById("mins_per_unit_"+num), num);
-                addEnterListener(document.getElementById("start_date_"+num), num);
-                addEnterListener(document.getElementById("weeks_to_add_"+num), num);
 		        addEnterListener(document.getElementById("Mins_Remaining_in_"+num), num);
       
             }
         }
 
-        function calculateDateAfterWeeks(startDate, weeksToAdd) {
+        function initializePage() {
+            setupEnterListeners();
+            setupDateTabListeners();
+        }
+
+        function showTab(tabId) {
+            document.getElementById("auth_tab").classList.remove("active");
+            document.getElementById("date_tab").classList.remove("active");
+            document.getElementById(tabId).classList.add("active");
+        }
+
+        function setupDateTabListeners() {
+            var dateInput = document.getElementById("date_start");
+            dateInput.addEventListener("keydown", function(e) {
+                if (e.key === "Enter") {
+                    calculateDatePeriods();
+                }
+            });
+        }
+
+        function addToDate(startDate, addObject) {
             if (typeof Temporal !== "undefined" && Temporal.PlainDate) {
-                var temporalDate = Temporal.PlainDate.from(startDate).add({ weeks: weeksToAdd });
+                var temporalDate = Temporal.PlainDate.from(startDate).add(addObject);
                 return temporalDate.toString();
             }
 
             var fallbackDate = new Date(startDate + "T00:00:00Z");
-            fallbackDate.setUTCDate(fallbackDate.getUTCDate() + (weeksToAdd * 7));
+            var weeks = addObject.weeks || 0;
+            var days = addObject.days || 0;
+            fallbackDate.setUTCDate(fallbackDate.getUTCDate() + (weeks * 7) + days);
             return fallbackDate.toISOString().slice(0, 10);
+        }
+
+        function calculateDatePeriods() {
+            var startDate = document.getElementById("date_start").value;
+
+            if (startDate == null || startDate === "") {
+                document.getElementById("first_period_start_out").value = "";
+                document.getElementById("first_period_end_out").value = "";
+                document.getElementById("second_period_start_out").value = "";
+                document.getElementById("second_period_end_out").value = "";
+                return;
+            }
+
+            var firstPeriodStart = startDate;
+            var firstPeriodEnd = addToDate(startDate, { weeks: 25, days: 6 });
+            var secondPeriodStart = addToDate(firstPeriodEnd, { days: 1 });
+            var secondPeriodEnd = addToDate(startDate, { weeks: 52 });
+
+            document.getElementById("first_period_start_out").value = firstPeriodStart;
+            document.getElementById("first_period_end_out").value = firstPeriodEnd;
+            document.getElementById("second_period_start_out").value = secondPeriodStart;
+            document.getElementById("second_period_end_out").value = secondPeriodEnd;
         }
 
         function calculate(num) {
@@ -183,22 +251,7 @@
             var units_per_week_in = document.getElementById("units_per_week_in_"+num).value;        
             var weeks_per_auth = document.getElementById("weeks_per_auth_"+num).value;        
             var mins_per_unit = document.getElementById("mins_per_unit_"+num).value;
-            var start_date = document.getElementById("start_date_"+num).value;
-            var weeks_to_add = document.getElementById("weeks_to_add_"+num).value;
 	        var Mins_Remaining_in = document.getElementById("Mins_Remaining_in_"+num).value;
-            var dateCalculationSucceeded = false;
-
-            if (start_date !== "" && weeks_to_add !== "") {
-                var parsedWeeksToAdd = Number(weeks_to_add);
-                if (Number.isFinite(parsedWeeksToAdd) && parsedWeeksToAdd >= 0) {
-                    document.getElementById("result_date_out_"+num).value = calculateDateAfterWeeks(start_date, parsedWeeksToAdd);
-                    dateCalculationSucceeded = true;
-                } else {
-                    document.getElementById("result_date_out_"+num).value = "";
-                }
-            } else {
-                document.getElementById("result_date_out_"+num).value = "";
-            }
 
             var units_per_auth_not_empty      = (units_per_auth != null && units_per_auth != "");
             var hours_per_wk_not_empty        = (hours_per_week != null && hours_per_week != "");
@@ -212,11 +265,7 @@
 
             // Catch error cases - note, this is terrible coding practice. We should do error handling somewhere else
             if (num_populated != 1) {
-                if (num_populated == 0 && dateCalculationSucceeded) {
-                    document.getElementById("status").innerHTML = "";
-                } else {
-                    document.getElementById("status").innerHTML = "You must populate ONLY ONE field between Units per Auth period, Hours per week, and Units per week (not multiple)";
-                }
+                document.getElementById("status").innerHTML = "You must populate ONLY ONE field between Units per Auth period, Hours per week, and Units per week (not multiple)";
             } else {
                 document.getElementById("status").innerHTML = "";
 
