@@ -43,18 +43,22 @@
             <p>
                 <label for="first_period_start_out">Start of first period:</label>
                 <input type="text" id="first_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('first_period_start_out')">Copy</button>
             </p>
             <p>
                 <label for="first_period_end_out">End of first period:</label>
                 <input type="text" id="first_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('first_period_end_out')">Copy</button>
             </p>
             <p>
                 <label for="second_period_start_out">Start of second period:</label>
                 <input type="text" id="second_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('second_period_start_out')">Copy</button>
             </p>
             <p>
                 <label for="second_period_end_out">End of second period:</label>
                 <input type="text" id="second_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('second_period_end_out')">Copy</button>
             </p>
         </form>
     </div>
@@ -108,30 +112,37 @@
             <p>
                 <label for="cpt_code_out">CPT code:</label>
                 <input type="text" name="cpt_code_out" id="cpt_code_out">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="units_per_week_out">Units per week:</label>
                 <input type="text" id="units_per_week_out" name="units_per_week_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="mins_per_auth">Minutes per Auth Period:</label>
                 <input type="text" id="mins_per_auth" name="mins_per_auth" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="mins_per_week">Minutes per week:</label>
                 <input type="text" id="mins_per_week" name="mins_per_week" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="units_per_auth_out">Units per Auth Period:</label>
                 <input type="number" name="units_per_auth_out" id="units_per_auth_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="hours_per_week_out">Hours per week:</label>
                 <input type="number" name="hours_per_week_out" id="hours_per_week_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="Units_Remaining_out">Units Remaining on Auth:</label>
                 <input type="number" name="Units_Remaining_out" id="Units_Remaining_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
         </form>
     </template>
@@ -166,7 +177,51 @@
                     form_inputs[i].setAttribute("onclick", "calculate("+num+")");
                 }
             }
+            var copyButtons = element.querySelectorAll(".copy-button");
+            for (let i=0; i<copyButtons.length; i++) {
+                var resultInput = copyButtons[i].parentElement.querySelector("input");
+                copyButtons[i].setAttribute("onclick", "copyField('" + resultInput.id + "')");
+            }
             return element;
+        }
+
+        function copyField(fieldId) {
+            var field = document.getElementById(fieldId);
+            if (field == null) {
+                return;
+            }
+
+            var text = field.value;
+            var button = Array.from(field.parentElement.querySelectorAll("button")).find(function(button) {
+                return button.getAttribute("onclick") === "copyField('" + fieldId + "')";
+            });
+
+            function showCopied() {
+                if (button != null) {
+                    var originalText = button.textContent;
+                    button.textContent = "Copied";
+                    setTimeout(function() {
+                        button.textContent = originalText;
+                    }, 1200);
+                }
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(showCopied).catch(function() {
+                    copyWithSelection(field);
+                    showCopied();
+                });
+            } else {
+                copyWithSelection(field);
+                showCopied();
+            }
+        }
+
+        function copyWithSelection(field) {
+            field.focus();
+            field.select();
+            document.execCommand("copy");
+            field.setSelectionRange(0, 0);
         }
 
         function addEnterListener(element, num) {
