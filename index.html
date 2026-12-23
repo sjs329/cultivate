@@ -8,16 +8,59 @@
     label { display: table-cell; }
     input { display: table-cell; }
     .column { float: left; width: 33.33%; }
-    .row:after { content: ""; display: table; clear: both; } /* Clear floats after the columns */    
+    .row:after { content: ""; display: table; clear: both; } /* Clear floats after the columns */
+    .tab-buttons { margin-bottom: 12px; }
+    .tab-buttons button { margin-right: 8px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
     </style>
 </head>
-<body onload="setupEnterListeners()">
+<body onload="initializePage()">
     <h1>Enter the appropriate information in the fields, then click "Calculate":</h1>
     <h3 id="status" style="color:red;"></h3>
-    <div class="row">
-        <div class="column" id="first"></div>
-        <div class="column" id="second"></div>
-        <div class="column" id="third"></div>
+    <div class="tab-buttons">
+        <button type="button" onclick="showTab('auth_tab')">Auth Calculator</button>
+        <button type="button" onclick="showTab('date_tab')">Forward Health Date Calculator</button>
+    </div>
+    <div id="auth_tab" class="tab-content active">
+        <div class="row">
+            <div class="column" id="first"></div>
+            <div class="column" id="second"></div>
+            <div class="column" id="third"></div>
+        </div>
+    </div>
+    <div id="date_tab" class="tab-content">
+        <form>
+            <p>
+                <label for="date_start">Start date:</label>
+                <input type="date" name="date_start" id="date_start">
+            </p>
+            <br>
+            <p>
+                <input type="button" onclick="calculateDatePeriods()" value="Calculate Dates">
+            </p>
+            <br>
+            <p>
+                <label for="first_period_start_out">Start of first period:</label>
+                <input type="text" id="first_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('first_period_start_out')">Copy</button>
+            </p>
+            <p>
+                <label for="first_period_end_out">End of first period:</label>
+                <input type="text" id="first_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('first_period_end_out')">Copy</button>
+            </p>
+            <p>
+                <label for="second_period_start_out">Start of second period:</label>
+                <input type="text" id="second_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('second_period_start_out')">Copy</button>
+            </p>
+            <p>
+                <label for="second_period_end_out">End of second period:</label>
+                <input type="text" id="second_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" onclick="copyField('second_period_end_out')">Copy</button>
+            </p>
+        </form>
     </div>
 
     <template id="template"> 
@@ -69,30 +112,37 @@
             <p>
                 <label for="cpt_code_out">CPT code:</label>
                 <input type="text" name="cpt_code_out" id="cpt_code_out">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="units_per_week_out">Units per week:</label>
                 <input type="text" id="units_per_week_out" name="units_per_week_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="mins_per_auth">Minutes per Auth Period:</label>
                 <input type="text" id="mins_per_auth" name="mins_per_auth" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="mins_per_week">Minutes per week:</label>
                 <input type="text" id="mins_per_week" name="mins_per_week" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="units_per_auth_out">Units per Auth Period:</label>
                 <input type="number" name="units_per_auth_out" id="units_per_auth_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="hours_per_week_out">Hours per week:</label>
                 <input type="number" name="hours_per_week_out" id="hours_per_week_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
             <p>
                 <label for="Units_Remaining_out">Units Remaining on Auth:</label>
                 <input type="number" name="Units_Remaining_out" id="Units_Remaining_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                <button type="button" class="copy-button">Copy</button>
             </p>
         </form>
     </template>
@@ -127,7 +177,51 @@
                     form_inputs[i].setAttribute("onclick", "calculate("+num+")");
                 }
             }
+            var copyButtons = element.querySelectorAll(".copy-button");
+            for (let i=0; i<copyButtons.length; i++) {
+                var resultInput = copyButtons[i].parentElement.querySelector("input");
+                copyButtons[i].setAttribute("onclick", "copyField('" + resultInput.id + "')");
+            }
             return element;
+        }
+
+        function copyField(fieldId) {
+            var field = document.getElementById(fieldId);
+            if (field == null) {
+                return;
+            }
+
+            var text = field.value;
+            var button = Array.from(field.parentElement.querySelectorAll("button")).find(function(button) {
+                return button.getAttribute("onclick") === "copyField('" + fieldId + "')";
+            });
+
+            function showCopied() {
+                if (button != null) {
+                    var originalText = button.textContent;
+                    button.textContent = "Copied";
+                    setTimeout(function() {
+                        button.textContent = originalText;
+                    }, 1200);
+                }
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(showCopied).catch(function() {
+                    copyWithSelection(field);
+                    showCopied();
+                });
+            } else {
+                copyWithSelection(field);
+                showCopied();
+            }
+        }
+
+        function copyWithSelection(field) {
+            field.focus();
+            field.select();
+            document.execCommand("copy");
+            field.setSelectionRange(0, 0);
         }
 
         function addEnterListener(element, num) {
@@ -149,6 +243,73 @@
 		        addEnterListener(document.getElementById("Mins_Remaining_in_"+num), num);
       
             }
+        }
+
+        function initializePage() {
+            setupEnterListeners();
+            setupDateTabListeners();
+        }
+
+        function showTab(tabId) {
+            document.getElementById("auth_tab").classList.remove("active");
+            document.getElementById("date_tab").classList.remove("active");
+            document.getElementById(tabId).classList.add("active");
+        }
+
+        function setupDateTabListeners() {
+            var dateInput = document.getElementById("date_start");
+            dateInput.addEventListener("keydown", function(e) {
+                if (e.key === "Enter") {
+                    calculateDatePeriods();
+                }
+            });
+        }
+
+        function addToDate(startDate, addObject) {
+            if (typeof Temporal !== "undefined" && Temporal.PlainDate) {
+                var temporalDate = Temporal.PlainDate.from(startDate).add(addObject);
+                return temporalDate.toString();
+            }
+
+            var fallbackDate = new Date(startDate + "T00:00:00Z");
+            var weeks = addObject.weeks || 0;
+            var days = addObject.days || 0;
+            fallbackDate.setUTCDate(fallbackDate.getUTCDate() + (weeks * 7) + days);
+            return fallbackDate.toISOString().slice(0, 10);
+        }
+
+        function formatDateForDisplay(dateString) {
+            var parts = dateString.split("-");
+            if (parts.length !== 3) {
+                return dateString;
+            }
+
+            var year = parts[0];
+            var month = parts[1];
+            var day = parts[2];
+            return month + "/" + day + "/" + year;
+        }
+
+        function calculateDatePeriods() {
+            var startDate = document.getElementById("date_start").value;
+
+            if (startDate == null || startDate === "") {
+                document.getElementById("first_period_start_out").value = "";
+                document.getElementById("first_period_end_out").value = "";
+                document.getElementById("second_period_start_out").value = "";
+                document.getElementById("second_period_end_out").value = "";
+                return;
+            }
+
+            var firstPeriodStart = startDate;
+            var firstPeriodEnd = addToDate(startDate, { weeks: 25, days: 6 });
+            var secondPeriodStart = addToDate(firstPeriodEnd, { days: 1 });
+            var secondPeriodEnd = addToDate(startDate, { weeks: 52 });
+
+            document.getElementById("first_period_start_out").value = formatDateForDisplay(firstPeriodStart);
+            document.getElementById("first_period_end_out").value = formatDateForDisplay(firstPeriodEnd);
+            document.getElementById("second_period_start_out").value = formatDateForDisplay(secondPeriodStart);
+            document.getElementById("second_period_end_out").value = formatDateForDisplay(secondPeriodEnd);
         }
 
         function calculate(num) {
