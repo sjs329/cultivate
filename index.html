@@ -223,6 +223,18 @@
             return fallbackDate.toISOString().slice(0, 10);
         }
 
+        function formatDateForDisplay(dateString) {
+            var parts = dateString.split("-");
+            if (parts.length !== 3) {
+                return dateString;
+            }
+
+            var year = parts[0];
+            var month = parts[1];
+            var day = parts[2];
+            return month + "/" + day + "/" + year;
+        }
+
         function calculateDatePeriods() {
             var startDate = document.getElementById("date_start").value;
 
@@ -239,10 +251,10 @@
             var secondPeriodStart = addToDate(firstPeriodEnd, { days: 1 });
             var secondPeriodEnd = addToDate(startDate, { weeks: 52 });
 
-            document.getElementById("first_period_start_out").value = firstPeriodStart;
-            document.getElementById("first_period_end_out").value = firstPeriodEnd;
-            document.getElementById("second_period_start_out").value = secondPeriodStart;
-            document.getElementById("second_period_end_out").value = secondPeriodEnd;
+            document.getElementById("first_period_start_out").value = formatDateForDisplay(firstPeriodStart);
+            document.getElementById("first_period_end_out").value = formatDateForDisplay(firstPeriodEnd);
+            document.getElementById("second_period_start_out").value = formatDateForDisplay(secondPeriodStart);
+            document.getElementById("second_period_end_out").value = formatDateForDisplay(secondPeriodEnd);
         }
 
         function calculate(num) {
