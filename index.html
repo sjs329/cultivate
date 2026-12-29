@@ -16,10 +16,18 @@
     .rx-output { background:#eef5ff; border:2px solid #4a76a8; border-radius:6px; padding:10px 12px; margin-bottom:12px; }
     .rx-output p { display:table-row; }
     .period-divider { border:0; border-top:2px solid #777; margin:12px 0; }
-    .period-output { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 8px 0; padding: 8px 10px; background: #f7f7f7; border: 1px solid #d2d2d2; border-radius: 6px; }
-    .period-field { display: grid; grid-template-columns: 78px minmax(110px, 145px) auto; align-items: center; gap: 6px; }
-    .period-field label { display: inline-block; font-weight: normal; }
-    .period-field input { min-width: 110px; }
+    .period-table { border-collapse: separate; border-spacing: 0; width: 650px; max-width: 100%; table-layout: fixed; border: 1px solid #c9c9c9; border-radius: 6px; overflow: hidden; }
+    .period-table th { background: #f1f1f1; text-align: left; padding: 9px 10px; border-bottom: 1px solid #c9c9c9; }
+    .period-table th:nth-child(1), .period-table td:nth-child(1) { width: 110px; }
+    .period-table th:nth-child(2), .period-table td:nth-child(2) { width: 210px; }
+    .period-table th.period-arrow-header, .period-table td.period-arrow { width: 34px; text-align: center; }
+    .period-table th:nth-child(4), .period-table td:nth-child(4) { width: 296px; }
+    .period-table td { padding: 11px 10px; border-bottom: 1px solid #dfdfdf; vertical-align: middle; }
+    .period-table tr:last-child td { border-bottom: 0; }
+    .period-table .period-number { width: 110px; font-weight: bold; }
+    .period-table .period-arrow { width: 34px; text-align: center; font-size: 20px; color: #666; }
+    .period-date-field { display: flex; align-items: center; gap: 6px; }
+    .period-date-field input { width: 115px; }
     .date-form { display: block; max-width: 900px; }
     .date-form p { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
     .date-form .rx-output p { display: table-row; }
@@ -54,7 +62,7 @@
     <div id="date_tab" class="tab-content">
         <form class="date-form">
             <p>
-                <label for="date_start">Start date:</label>
+                <label for="date_start">RX Start date:</label>
                 <input type="date" name="date_start" id="date_start">
             </p>
             <br>
@@ -378,20 +386,46 @@
             var rxDays = 364;
             var numberOfPeriods = Math.floor(rxDays / periodDays);
 
+            var table = document.createElement("table");
+            table.className = "period-table";
+
+            var tableHead = document.createElement("thead");
+            var headerRow = document.createElement("tr");
+            var periodHeader = document.createElement("th");
+            periodHeader.textContent = "Period";
+            var startHeader = document.createElement("th");
+            startHeader.textContent = "Start Date";
+            var arrowHeader = document.createElement("th");
+            arrowHeader.className = "period-arrow-header";
+            arrowHeader.textContent = "";
+            var endHeader = document.createElement("th");
+            endHeader.textContent = "End Date";
+
+            headerRow.appendChild(periodHeader);
+            headerRow.appendChild(startHeader);
+            headerRow.appendChild(arrowHeader);
+            headerRow.appendChild(endHeader);
+            tableHead.appendChild(headerRow);
+            table.appendChild(tableHead);
+
+            var tableBody = document.createElement("tbody");
+
             for (var periodIndex = 0; periodIndex < numberOfPeriods; periodIndex++) {
                 var startOffset = periodIndex * periodDays;
                 var endOffset = startOffset + periodDays - 1;
                 var periodStart = addToDate(startDate, { days: startOffset });
                 var periodEnd = addToDate(startDate, { days: endOffset });
 
-                var row = document.createElement("p");
-                row.className = "period-output";
+                var row = document.createElement("tr");
 
-                var startLabel = document.createElement("label");
+                var periodCell = document.createElement("td");
+                periodCell.className = "period-number";
+                periodCell.textContent = "Period " + (periodIndex + 1);
+
                 var startId = "period_" + (periodIndex + 1) + "_start_out";
-                startLabel.htmlFor = startId;
-                startLabel.textContent = "Period " + (periodIndex + 1) + " start:";
-
+                var startCell = document.createElement("td");
+                var startField = document.createElement("div");
+                startField.className = "period-date-field";
                 var startInput = document.createElement("input");
                 startInput.type = "text";
                 startInput.id = startId;
@@ -399,17 +433,22 @@
                 startInput.value = formatDateForDisplay(periodStart);
                 startInput.style.backgroundColor = "rgb(194, 194, 194)";
                 startInput.style.fontWeight = "bold";
-
                 var startButton = document.createElement("button");
                 startButton.type = "button";
                 startButton.textContent = "Copy";
                 startButton.setAttribute("onclick", "copyField('" + startId + "')");
+                startField.appendChild(startInput);
+                startField.appendChild(startButton);
+                startCell.appendChild(startField);
 
-                var endLabel = document.createElement("label");
+                var arrowCell = document.createElement("td");
+                arrowCell.className = "period-arrow";
+                arrowCell.textContent = "→";
+
                 var endId = "period_" + (periodIndex + 1) + "_end_out";
-                endLabel.htmlFor = endId;
-                endLabel.textContent = "Period " + (periodIndex + 1) + " end:";
-
+                var endCell = document.createElement("td");
+                var endField = document.createElement("div");
+                endField.className = "period-date-field";
                 var endInput = document.createElement("input");
                 endInput.type = "text";
                 endInput.id = endId;
@@ -417,28 +456,23 @@
                 endInput.value = formatDateForDisplay(periodEnd);
                 endInput.style.backgroundColor = "rgb(194, 194, 194)";
                 endInput.style.fontWeight = "bold";
-
                 var endButton = document.createElement("button");
                 endButton.type = "button";
                 endButton.textContent = "Copy";
                 endButton.setAttribute("onclick", "copyField('" + endId + "')");
-
-                var startField = document.createElement("span");
-                startField.className = "period-field";
-                startField.appendChild(startLabel);
-                startField.appendChild(startInput);
-                startField.appendChild(startButton);
-
-                var endField = document.createElement("span");
-                endField.className = "period-field";
-                endField.appendChild(endLabel);
                 endField.appendChild(endInput);
                 endField.appendChild(endButton);
+                endCell.appendChild(endField);
 
-                row.appendChild(startField);
-                row.appendChild(endField);
-                periodOutputs.appendChild(row);
+                row.appendChild(periodCell);
+                row.appendChild(startCell);
+                row.appendChild(arrowCell);
+                row.appendChild(endCell);
+                tableBody.appendChild(row);
             }
+
+            table.appendChild(tableBody);
+            periodOutputs.appendChild(table);
         }
 
         function calculate(num) {
