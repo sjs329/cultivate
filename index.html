@@ -49,6 +49,7 @@
                 <label for="first_period_end_out">End of first period:</label>
                 <input type="text" id="first_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
                 <button type="button" onclick="copyField('first_period_end_out')">Copy</button>
+                <span style="padding-left: 8px;"><em>(first period is 26 weeks / 182 days including start and end dates)</em></span>
             </p>
             <p>
                 <label for="second_period_start_out">Start of second period:</label>
@@ -59,6 +60,7 @@
                 <label for="second_period_end_out">End of second period:</label>
                 <input type="text" id="second_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
                 <button type="button" onclick="copyField('second_period_end_out')">Copy</button>
+                <span style="padding-left: 8px;"><em>(total from start date is 52 weeks / 364 days including start and end dates)</em></span>
             </p>
         </form>
     </div>
@@ -304,7 +306,7 @@
             var firstPeriodStart = startDate;
             var firstPeriodEnd = addToDate(startDate, { weeks: 25, days: 6 });
             var secondPeriodStart = addToDate(firstPeriodEnd, { days: 1 });
-            var secondPeriodEnd = addToDate(startDate, { weeks: 52 });
+            var secondPeriodEnd = addToDate(startDate, { weeks: 51, days: 6 });
 
             document.getElementById("first_period_start_out").value = formatDateForDisplay(firstPeriodStart);
             document.getElementById("first_period_end_out").value = formatDateForDisplay(firstPeriodEnd);
