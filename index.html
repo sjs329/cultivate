@@ -13,6 +13,28 @@
     .tab-buttons button { margin-right: 8px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+    .rx-output { background:#eef5ff; border:2px solid #4a76a8; border-radius:6px; padding:10px 12px; margin-bottom:12px; }
+    .rx-output p { display:table-row; }
+    .period-divider { border:0; border-top:2px solid #777; margin:12px 0; }
+    .period-output { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 8px 0; padding: 8px 10px; background: #f7f7f7; border: 1px solid #d2d2d2; border-radius: 6px; }
+    .period-field { display: grid; grid-template-columns: 78px minmax(110px, 145px) auto; align-items: center; gap: 6px; }
+    .period-field label { display: inline-block; font-weight: normal; }
+    .period-field input { min-width: 110px; }
+    .date-form { display: block; max-width: 900px; }
+    .date-form p { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+    .date-form .rx-output p { display: table-row; }
+    .date-form .period-output { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 8px 0; padding: 8px 10px; background: #f7f7f7; border: 1px solid #d2d2d2; border-radius: 6px; }
+    .date-form input[type="date"],
+    .date-form input[type="number"],
+    .date-form select { margin: 0; }
+    .date-form p > span { display: flex; align-items: center; gap: 8px; }
+
+    @media (max-width: 700px) {
+        .date-form p { align-items: flex-start; }
+        .date-form label { width: 130px; min-width: 130px; }
+        .date-form .period-output { grid-template-columns: 1fr; }
+        .period-field { grid-template-columns: 78px minmax(110px, 145px) auto; }
+    }
     </style>
 </head>
 <body onload="initializePage()">
@@ -30,38 +52,45 @@
         </div>
     </div>
     <div id="date_tab" class="tab-content">
-        <form>
+        <form class="date-form">
             <p>
                 <label for="date_start">Start date:</label>
                 <input type="date" name="date_start" id="date_start">
             </p>
             <br>
             <p>
-                <input type="button" onclick="calculateDatePeriods()" value="Calculate Dates">
+                <label>Period Length:</label>
+                <span>
+                    <input type="radio" name="period_length_option" id="period_months_option" value="months" checked>
+                    <select name="period_months" id="period_months">
+                        <option value="13">3 months</option>
+                        <option value="26" selected>6 months</option>
+                        <option value="52">12 months</option>
+                    </select>
+                </span>
+            </p>
+            <p>
+                <label>Custom period:</label>
+                <span>
+                    <input type="radio" name="period_length_option" id="period_weeks_option" value="weeks">
+                    <input type="number" name="period_weeks" id="period_weeks" min="1" step="1" placeholder="Weeks per auth period" disabled>
+                </span>
             </p>
             <br>
-            <p>
-                <label for="first_period_start_out">Start of first period:</label>
-                <input type="text" id="first_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
-                <button type="button" onclick="copyField('first_period_start_out')">Copy</button>
-            </p>
-            <p>
-                <label for="first_period_end_out">End of first period:</label>
-                <input type="text" id="first_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
-                <button type="button" onclick="copyField('first_period_end_out')">Copy</button>
-                <span style="padding-left: 8px;"><em>(first period is 26 weeks / 182 days including start and end dates)</em></span>
-            </p>
-            <p>
-                <label for="second_period_start_out">Start of second period:</label>
-                <input type="text" id="second_period_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
-                <button type="button" onclick="copyField('second_period_start_out')">Copy</button>
-            </p>
-            <p>
-                <label for="second_period_end_out">End of second period:</label>
-                <input type="text" id="second_period_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
-                <button type="button" onclick="copyField('second_period_end_out')">Copy</button>
-                <span style="padding-left: 8px;"><em>(total from start date is 52 weeks / 364 days including start and end dates)</em></span>
-            </p>
+            <div class="rx-output">
+                <p>
+                    <label for="rx_start_out">RX Start date:</label>
+                    <input type="text" id="rx_start_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                    <button type="button" onclick="copyField('rx_start_out')">Copy</button>
+                </p>
+                <p>
+                    <label for="rx_end_out">RX End date:</label>
+                    <input type="text" id="rx_end_out" readonly style="background-color: rgb(194, 194, 194);font-weight:bold;">
+                    <button type="button" onclick="copyField('rx_end_out')">Copy</button>
+                </p>
+            </div>
+            <hr class="period-divider">
+            <div id="period_outputs"></div>
         </form>
     </div>
 
@@ -260,11 +289,32 @@
 
         function setupDateTabListeners() {
             var dateInput = document.getElementById("date_start");
-            dateInput.addEventListener("keydown", function(e) {
+            var monthsOption = document.getElementById("period_months_option");
+            var weeksOption = document.getElementById("period_weeks_option");
+            var monthsSelect = document.getElementById("period_months");
+            var weeksInput = document.getElementById("period_weeks");
+
+            function applyPeriodOption() {
+                var monthsSelected = monthsOption.checked;
+                monthsSelect.disabled = !monthsSelected;
+                weeksInput.disabled = monthsSelected;
+                if (monthsSelected) {
+                    weeksInput.value = "";
+                }
+                calculateDatePeriods();
+            }
+
+            dateInput.addEventListener("change", calculateDatePeriods);
+            weeksInput.addEventListener("keydown", function(e) {
                 if (e.key === "Enter") {
+                    e.preventDefault();
                     calculateDatePeriods();
                 }
             });
+            weeksInput.addEventListener("change", calculateDatePeriods);
+            monthsOption.addEventListener("change", applyPeriodOption);
+            weeksOption.addEventListener("change", applyPeriodOption);
+            monthsSelect.addEventListener("change", calculateDatePeriods);
         }
 
         function addToDate(startDate, addObject) {
@@ -294,24 +344,101 @@
 
         function calculateDatePeriods() {
             var startDate = document.getElementById("date_start").value;
+            var monthsOption = document.getElementById("period_months_option");
+            var monthsSelect = document.getElementById("period_months");
+            var weeksInput = document.getElementById("period_weeks");
+            var rxStartOut = document.getElementById("rx_start_out");
+            var rxEndOut = document.getElementById("rx_end_out");
+            var periodOutputs = document.getElementById("period_outputs");
+
+            periodOutputs.innerHTML = "";
 
             if (startDate == null || startDate === "") {
-                document.getElementById("first_period_start_out").value = "";
-                document.getElementById("first_period_end_out").value = "";
-                document.getElementById("second_period_start_out").value = "";
-                document.getElementById("second_period_end_out").value = "";
+                rxStartOut.value = "";
+                rxEndOut.value = "";
                 return;
             }
 
-            var firstPeriodStart = startDate;
-            var firstPeriodEnd = addToDate(startDate, { weeks: 25, days: 6 });
-            var secondPeriodStart = addToDate(firstPeriodEnd, { days: 1 });
-            var secondPeriodEnd = addToDate(startDate, { weeks: 51, days: 6 });
+            var periodWeeks;
+            if (monthsOption.checked) {
+                periodWeeks = parseInt(monthsSelect.value, 10);
+            } else {
+                periodWeeks = parseInt(weeksInput.value, 10);
+            }
 
-            document.getElementById("first_period_start_out").value = formatDateForDisplay(firstPeriodStart);
-            document.getElementById("first_period_end_out").value = formatDateForDisplay(firstPeriodEnd);
-            document.getElementById("second_period_start_out").value = formatDateForDisplay(secondPeriodStart);
-            document.getElementById("second_period_end_out").value = formatDateForDisplay(secondPeriodEnd);
+            rxStartOut.value = formatDateForDisplay(startDate);
+            var rxEnd = addToDate(startDate, { weeks: 51, days: 6 });
+            rxEndOut.value = formatDateForDisplay(rxEnd);
+
+            if (!Number.isFinite(periodWeeks) || periodWeeks < 1) {
+                return;
+            }
+
+            var periodDays = periodWeeks * 7;
+            var rxDays = 364;
+            var numberOfPeriods = Math.floor(rxDays / periodDays);
+
+            for (var periodIndex = 0; periodIndex < numberOfPeriods; periodIndex++) {
+                var startOffset = periodIndex * periodDays;
+                var endOffset = startOffset + periodDays - 1;
+                var periodStart = addToDate(startDate, { days: startOffset });
+                var periodEnd = addToDate(startDate, { days: endOffset });
+
+                var row = document.createElement("p");
+                row.className = "period-output";
+
+                var startLabel = document.createElement("label");
+                var startId = "period_" + (periodIndex + 1) + "_start_out";
+                startLabel.htmlFor = startId;
+                startLabel.textContent = "Period " + (periodIndex + 1) + " start:";
+
+                var startInput = document.createElement("input");
+                startInput.type = "text";
+                startInput.id = startId;
+                startInput.readOnly = true;
+                startInput.value = formatDateForDisplay(periodStart);
+                startInput.style.backgroundColor = "rgb(194, 194, 194)";
+                startInput.style.fontWeight = "bold";
+
+                var startButton = document.createElement("button");
+                startButton.type = "button";
+                startButton.textContent = "Copy";
+                startButton.setAttribute("onclick", "copyField('" + startId + "')");
+
+                var endLabel = document.createElement("label");
+                var endId = "period_" + (periodIndex + 1) + "_end_out";
+                endLabel.htmlFor = endId;
+                endLabel.textContent = "Period " + (periodIndex + 1) + " end:";
+
+                var endInput = document.createElement("input");
+                endInput.type = "text";
+                endInput.id = endId;
+                endInput.readOnly = true;
+                endInput.value = formatDateForDisplay(periodEnd);
+                endInput.style.backgroundColor = "rgb(194, 194, 194)";
+                endInput.style.fontWeight = "bold";
+
+                var endButton = document.createElement("button");
+                endButton.type = "button";
+                endButton.textContent = "Copy";
+                endButton.setAttribute("onclick", "copyField('" + endId + "')");
+
+                var startField = document.createElement("span");
+                startField.className = "period-field";
+                startField.appendChild(startLabel);
+                startField.appendChild(startInput);
+                startField.appendChild(startButton);
+
+                var endField = document.createElement("span");
+                endField.className = "period-field";
+                endField.appendChild(endLabel);
+                endField.appendChild(endInput);
+                endField.appendChild(endButton);
+
+                row.appendChild(startField);
+                row.appendChild(endField);
+                periodOutputs.appendChild(row);
+            }
         }
 
         function calculate(num) {
