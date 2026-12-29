@@ -1,19 +1,5 @@
 # Representative Date Period Examples
 
-## Calculation rules
-
-- **RX Start date:** the entered start date.
-- **RX End date:** 51 weeks and 6 days after the start date.
-- A 52-week RX period contains 364 calendar days, so period starts and ends are counted inclusively.
-- Period length options:
-  - 3 months = 13 weeks
-  - 6 months = 26 weeks
-  - 12 months = 52 weeks
-  - Custom length = entered number of weeks
-- The number of periods is the greatest whole number that fits in 364 days:
-  `floor(364 / period_days)`.
-- Each period is continuous, with the next period starting on the day after the previous period ends.
-
 ## 07/14/2026 example
 
 **RX range:** 07/14/2026 through 07/12/2027
@@ -30,44 +16,148 @@ The last 8-week period ends before the RX End date because only whole periods ca
 
 ## Leap-day and leap-year examples
 
-### Starting on 02/28/2024
+### Starting on 02/28/2028
 
-**RX range:** 02/28/2024 through 02/25/2025
-
-| Period length | Period count | Period ranges |
-|---|---:|---|
-| 3 months / 13 weeks | 4 | 02/28/2024-05/28/2024; 05/29/2024-08/27/2024; 08/28/2024-11/26/2024; 11/27/2024-02/25/2025 |
-| 6 months / 26 weeks | 2 | 02/28/2024-08/27/2024; 08/28/2024-02/25/2025 |
-| 12 months / 52 weeks | 1 | 02/28/2024-02/25/2025 |
-
-### Starting on leap day: 02/29/2024
-
-**RX range:** 02/29/2024 through 02/26/2025
+**RX range:** 02/28/2028 through 02/25/2029
 
 | Period length | Period count | Period ranges |
 |---|---:|---|
-| 3 months / 13 weeks | 4 | 02/29/2024-05/29/2024; 05/30/2024-08/28/2024; 08/29/2024-11/27/2024; 11/28/2024-02/26/2025 |
-| 6 months / 26 weeks | 2 | 02/29/2024-08/28/2024; 08/29/2024-02/26/2025 |
-| 12 months / 52 weeks | 1 | 02/29/2024-02/26/2025 |
+| 3 months / 13 weeks | 4 | 02/28/2028-05/28/2028; 05/29/2028-08/27/2028; 08/28/2028-11/26/2028; 11/27/2028-02/25/2029 |
+| 6 months / 26 weeks | 2 | 02/28/2028-08/27/2028; 08/28/2028-02/25/2029 |
+| 12 months / 52 weeks | 1 | 02/28/2028-02/25/2029 |
+
+### Starting on leap day: 02/29/2028
+
+**RX range:** 02/29/2028 through 02/26/2029
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 02/29/2028-05/29/2028; 05/30/2028-08/28/2028; 08/29/2028-11/27/2028; 11/28/2028-02/26/2029 |
+| 6 months / 26 weeks | 2 | 02/29/2028-08/28/2028; 08/29/2028-02/26/2029 |
+| 12 months / 52 weeks | 1 | 02/29/2028-02/26/2029 |
 
 ## Year-end examples
 
-### Starting on 12/31/2024
+### Starting on 12/31/2026
 
-**RX range:** 12/31/2024 through 12/29/2025
-
-| Period length | Period count | Period ranges |
-|---|---:|---|
-| 3 months / 13 weeks | 4 | 12/31/2024-03/31/2025; 04/01/2025-06/30/2025; 07/01/2025-09/29/2025; 09/30/2025-12/29/2025 |
-| 6 months / 26 weeks | 2 | 12/31/2024-06/30/2025; 07/01/2025-12/29/2025 |
-| 12 months / 52 weeks | 1 | 12/31/2024-12/29/2025 |
-
-### Starting on 12/31/2025
-
-**RX range:** 12/31/2025 through 12/29/2026
+**RX range:** 12/31/2026 through 12/29/2027
 
 | Period length | Period count | Period ranges |
 |---|---:|---|
-| 3 months / 13 weeks | 4 | 12/31/2025-03/31/2026; 04/01/2026-06/30/2026; 07/01/2026-09/29/2026; 09/30/2026-12/29/2026 |
-| 6 months / 26 weeks | 2 | 12/31/2025-06/30/2026; 07/01/2026-12/29/2026 |
-| 12 months / 52 weeks | 1 | 12/31/2025-12/29/2026 |
+| 3 months / 13 weeks | 4 | 12/31/2026-03/31/2027; 04/01/2027-06/30/2027; 07/01/2027-09/29/2027; 09/30/2027-12/29/2027 |
+| 6 months / 26 weeks | 2 | 12/31/2026-06/30/2027; 07/01/2027-12/29/2027 |
+| 12 months / 52 weeks | 1 | 12/31/2026-12/29/2027 |
+
+### Starting on 12/31/2027
+
+**RX range:** 12/31/2027 through 12/28/2028
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 12/31/2027-03/30/2028; 03/31/2028-06/29/2028; 06/30/2028-09/28/2028; 09/29/2028-12/28/2028 |
+| 6 months / 26 weeks | 2 | 12/31/2027-06/29/2028; 06/30/2028-12/28/2028 |
+| 12 months / 52 weeks | 1 | 12/31/2027-12/28/2028 |
+
+## Additional 2026 examples
+
+### Starting on 01/15/2026
+
+**RX range:** 01/15/2026 through 01/13/2027
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 01/15/2026-04/15/2026; 04/16/2026-07/15/2026; 07/16/2026-10/14/2026; 10/15/2026-01/13/2027 |
+| 6 months / 26 weeks | 2 | 01/15/2026-07/15/2026; 07/16/2026-01/13/2027 |
+| 12 months / 52 weeks | 1 | 01/15/2026-01/13/2027 |
+
+### Starting on 03/01/2026
+
+**RX range:** 03/01/2026 through 02/27/2027
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 03/01/2026-05/30/2026; 05/31/2026-08/29/2026; 08/30/2026-11/28/2026; 11/29/2026-02/27/2027 |
+| 6 months / 26 weeks | 2 | 03/01/2026-08/29/2026; 08/30/2026-02/27/2027 |
+| 12 months / 52 weeks | 1 | 03/01/2026-02/27/2027 |
+
+### Starting on 05/20/2026
+
+**RX range:** 05/20/2026 through 05/18/2027
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 05/20/2026-08/18/2026; 08/19/2026-11/17/2026; 11/18/2026-02/16/2027; 02/17/2027-05/18/2027 |
+| 6 months / 26 weeks | 2 | 05/20/2026-11/17/2026; 11/18/2026-05/18/2027 |
+| 12 months / 52 weeks | 1 | 05/20/2026-05/18/2027 |
+
+### Starting on 08/31/2026
+
+**RX range:** 08/31/2026 through 08/29/2027
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 08/31/2026-11/29/2026; 11/30/2026-02/28/2027; 03/01/2027-05/30/2027; 05/31/2027-08/29/2027 |
+| 6 months / 26 weeks | 2 | 08/31/2026-02/28/2027; 03/01/2027-08/29/2027 |
+| 12 months / 52 weeks | 1 | 08/31/2026-08/29/2027 |
+
+### Starting on 10/15/2026
+
+**RX range:** 10/15/2026 through 10/13/2027
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 10/15/2026-01/13/2027; 01/14/2027-04/14/2027; 04/15/2027-07/14/2027; 07/15/2027-10/13/2027 |
+| 6 months / 26 weeks | 2 | 10/15/2026-04/14/2027; 04/15/2027-10/13/2027 |
+| 12 months / 52 weeks | 1 | 10/15/2026-10/13/2027 |
+
+## Additional 2027 examples
+
+### Starting on 01/15/2027
+
+**RX range:** 01/15/2027 through 01/13/2028
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 01/15/2027-04/15/2027; 04/16/2027-07/15/2027; 07/16/2027-10/14/2027; 10/15/2027-01/13/2028 |
+| 6 months / 26 weeks | 2 | 01/15/2027-07/15/2027; 07/16/2027-01/13/2028 |
+| 12 months / 52 weeks | 1 | 01/15/2027-01/13/2028 |
+
+### Starting on 03/01/2027
+
+**RX range:** 03/01/2027 through 02/27/2028
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 03/01/2027-05/30/2027; 05/31/2027-08/29/2027; 08/30/2027-11/28/2027; 11/29/2027-02/27/2028 |
+| 6 months / 26 weeks | 2 | 03/01/2027-08/29/2027; 08/30/2027-02/27/2028 |
+| 12 months / 52 weeks | 1 | 03/01/2027-02/27/2028 |
+
+### Starting on 05/20/2027
+
+**RX range:** 05/20/2027 through 05/17/2028
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 05/20/2027-08/18/2027; 08/19/2027-11/17/2027; 11/18/2027-02/16/2028; 02/17/2028-05/17/2028 |
+| 6 months / 26 weeks | 2 | 05/20/2027-11/17/2027; 11/18/2027-05/17/2028 |
+| 12 months / 52 weeks | 1 | 05/20/2027-05/17/2028 |
+
+### Starting on 08/31/2027
+
+**RX range:** 08/31/2027 through 08/28/2028
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 08/31/2027-11/29/2027; 11/30/2027-02/28/2028; 02/29/2028-05/29/2028; 05/30/2028-08/28/2028 |
+| 6 months / 26 weeks | 2 | 08/31/2027-02/28/2028; 02/29/2028-08/28/2028 |
+| 12 months / 52 weeks | 1 | 08/31/2027-08/28/2028 |
+
+### Starting on 10/15/2027
+
+**RX range:** 10/15/2027 through 10/12/2028
+
+| Period length | Period count | Period ranges |
+|---|---:|---|
+| 3 months / 13 weeks | 4 | 10/15/2027-01/13/2028; 01/14/2028-04/13/2028; 04/14/2028-07/13/2028; 07/14/2028-10/12/2028 |
+| 6 months / 26 weeks | 2 | 10/15/2027-04/13/2028; 04/14/2028-10/12/2028 |
+| 12 months / 52 weeks | 1 | 10/15/2027-10/12/2028 |
